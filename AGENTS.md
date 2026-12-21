@@ -49,4 +49,4 @@ composer test
 
 - Branch from `main`: `feature/<issue>-<slug>`, `fix/<issue>-<slug>`, `docs/…`, `ci/…`, `refactor/…`, `chore/…`.
 - Open a pull request with `Closes #<issue>` or `Part of #<issue>` and the list of checks you ran.
-- GitHub Actions runs Pint, Larastan, the tests (PHP 8.3–8.5 × Laravel 12–13) and the end-to-end tests on every pull request. **Merge only when CI is green.** Never skip, disable or weaken a test to get there.
+- GitHub Actions runs Pint, Larastan, the tests (PHP 8.3–8.5 × Laravel 12–13 × Guzzle 7–8) and the end-to-end tests on every pull request. **Merge only when CI is green.** Never skip, disable or weaken a test to get there.
