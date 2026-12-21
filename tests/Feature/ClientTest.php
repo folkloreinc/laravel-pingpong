@@ -7,8 +7,11 @@ use Folklore\Pingpong\Exceptions\RequestFailed;
 use Folklore\Pingpong\Facades\Pingpong;
 use Folklore\Pingpong\Tests\TestCase;
 use Folklore\Pingpong\Tests\ValidatesProtocol;
+use GuzzleHttp\Psr7\Response as Psr7Response;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 
@@ -88,6 +91,20 @@ final class ClientTest extends TestCase
         Http::fake(fn () => throw new ConnectionException('timed out'));
         $this->expectException(ConnectionFailed::class);
         Pingpong::client()->origins();
+    }
+
+    public function test_it_reports_an_error_status_whose_transfer_failed(): void
+    {
+        $response = new Response(new Psr7Response(503, ['Content-Type' => 'application/problem+json'], '{"title":"Service Unavailable","status":503}'));
+        Http::fake(fn () => throw new RequestException($response));
+
+        try {
+            Pingpong::client()->origins();
+            $this->fail('No exception.');
+        } catch (RequestFailed $exception) {
+            $this->assertSame(503, $exception->status);
+            $this->assertSame('Service Unavailable', $exception->title);
+        }
     }
 
     public function test_it_gives_the_page_its_configuration_but_never_the_secret(): void

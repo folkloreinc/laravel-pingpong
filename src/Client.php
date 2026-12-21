@@ -7,6 +7,7 @@ use Folklore\Pingpong\Exceptions\ConnectionFailed;
 use Folklore\Pingpong\Exceptions\RequestFailed;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 
 /**
@@ -122,6 +123,10 @@ class Client
             $response = $request->send($method, rtrim($this->url, '/').$path);
         } catch (ConnectionException $exception) {
             throw new ConnectionFailed('Pingpong could not be reached: '.$exception->getMessage(), 0, $exception);
+        } catch (RequestException $exception) {
+            // The transfer failed after an error status arrived, e.g. Guzzle 8's
+            // timeout while reading the body: still an answer from Pingpong.
+            throw RequestFailed::fromResponse($exception->response);
         }
 
         if ($response->failed()) {

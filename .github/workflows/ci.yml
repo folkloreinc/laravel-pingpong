@@ -70,8 +70,12 @@ jobs:
               run: vendor/bin/phpunit
 
     e2e:
-        name: End to end
+        name: End to end - Guzzle ${{ matrix.guzzle }}
         runs-on: ubuntu-24.04
+        strategy:
+            fail-fast: false
+            matrix:
+                guzzle: ['7.*', '8.*']
         env:
             # The Pingpong server the tests run against, built from source.
             PINGPONG_REF: main
@@ -98,7 +102,9 @@ jobs:
                   coverage: none
 
             - name: Install dependencies
-              run: composer update --prefer-dist --no-interaction --no-progress
+              run: |
+                  composer require "guzzlehttp/guzzle:${{ matrix.guzzle }}" --no-update --no-interaction
+                  composer update --prefer-dist --no-interaction --no-progress --with-all-dependencies
 
             # SQLite and a project. The variables of the tests go to the next steps.
             - name: Start Pingpong
